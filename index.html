@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#10b981" />
+  <title>OneSong — Ad-Free Online &amp; Offline Music</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="dropOverlay" class="drop-overlay hidden">
+    <div class="drop-overlay-card">
+      <svg viewBox="0 0 24 24" class="icon-xl"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2>Drop Audio Files Here</h2>
+      <p>MP3, WAV, OGG, M4A, FLAC &mdash; saved locally for instant offline playback</p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.67-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">OneSong</div>
+          <div class="brand-tag">No Ads &bull; No Login</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="discover">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>Discover</span>
+        </button>
+        <button class="nav-item" data-view="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Search</span>
+        </button>
+        <button class="nav-item" data-view="offline">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Offline Library</span>
+          <span class="nav-badge" id="offlineCountBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="favorites">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.4-9.2C1.2 7.4 3.4 4 7 4c2.1 0 3.7 1.1 5 2.7C13.3 5.1 14.9 4 17 4c3.6 0 5.8 3.4 4.4 6.8C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>Favorites</span>
+          <span class="nav-badge" id="favCountBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">
+          <span>Playlists</span>
+          <button class="icon-btn-sm" id="createPlaylistBtn" title="New playlist" aria-label="New playlist">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="playlist-list" id="playlistNavList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <label class="toggle-row" title="Automatically save played full songs into offline storage">
+          <span>Auto-save offline</span>
+          <input type="checkbox" id="autoCacheToggle" />
+          <span class="toggle-pill"></span>
+        </label>
+
+        <div class="storage-card">
+          <div class="storage-card-row">
+            <span>Offline Storage</span>
+            <span id="storageUsedLabel">0 MB</span>
+          </div>
+          <div class="storage-bar"><div class="storage-bar-fill" id="storageBarFill"></div></div>
+          <div class="storage-actions">
+            <button class="btn-link" id="importFilesBtn">+ Import Audio</button>
+            <button class="btn-link danger" id="clearCacheBtn">Clear Cache</button>
+          </div>
+        </div>
+      </div>
+
+      <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.webm" multiple hidden />
+      <input type="file" id="folderInput" accept="audio/*" webkitdirectory directory multiple hidden />
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
+        <form class="search-bar" id="searchForm" role="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search full songs, artists, or offline tracks (press /)"
+            autocomplete="off"
+          />
+          <select id="sourceSelect" title="Music source" aria-label="Music source">
+            <option value="all">All Sources</option>
+            <option value="audius">Audius</option>
+            <option value="archive">Archive.org</option>
+          </select>
+        </form>
+
+        <div class="topbar-actions">
+          <div class="status-pill" id="networkStatus" title="Connection status">
+            <span class="status-dot"></span>
+            <span id="networkStatusText">Online</span>
+          </div>
+          <button class="btn-secondary btn-sm" id="importFolderBtn" title="Import an entire local music folder for offline use">
+            <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span class="hide-sm">Add Folder</span>
+          </button>
+          <button class="btn-secondary btn-sm hidden" id="installPwaBtn" title="Install OneSong app">
+            Install
+          </button>
+        </div>
+      </header>
+
+      <!-- Autoplay unlock banner (shown only if browser blocks unmuted autoplay on open) -->
+      <div class="autoplay-banner hidden" id="autoplayBanner">
+        <div class="autoplay-banner-text">
+          <span class="pulse-dot"></span>
+          <span id="autoplayBannerLabel">Ready to play! Click Play to start your music instantly.</span>
+        </div>
+        <button class="btn-primary btn-sm" id="autoplayStartBtn">Play Now</button>
+      </div>
+
+      <div class="content-scroll" id="contentScroll">
+        <!-- Hero Now Playing Banner -->
+        <section class="hero-card" id="heroCard">
+          <div class="hero-art-wrap">
+            <img id="heroArtwork" class="hero-art" src="./icon.svg" alt="" />
+            <div class="hero-playing-eq" id="heroEq">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="hero-info">
+            <div class="hero-eyebrow" id="heroEyebrow">ONE-TAP FULL SONGS &bull; ZERO ADS</div>
+            <h1 class="hero-title" id="heroTitle">Loading music&hellip;</h1>
+            <p class="hero-subtitle" id="heroSubtitle">No login required. Plays online and saves offline automatically.</p>
+            <div class="hero-actions">
+              <button class="btn-primary" id="heroPlayBtn">
+                <svg viewBox="0 0 24 24" class="icon-fill" id="heroPlayIcon"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.67-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z"/></svg>
+                <span id="heroPlayText">Play Now</span>
+              </button>
+              <button class="btn-secondary" id="heroSaveBtn" title="Save full track for offline playback">
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="heroSaveText">Save Offline</span>
+              </button>
+              <button class="btn-secondary" id="heroLyricsBtn" title="Show live lyrics for the playing song">
+                <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Lyrics</span>
+              </button>
+              <button class="btn-secondary" id="heroShuffleAllBtn">
+                <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Shuffle All</span>
+              </button>
+            </div>
+          </div>
+          <canvas id="visualizerCanvas" class="hero-visualizer" width="360" height="110" aria-hidden="true"></canvas>
+        </section>
+
+        <!-- Language Chips (All / Telugu / Tamil / Hindi / English) -->
+        <div class="chip-row lang-row" id="languageChips"></div>
+
+        <!-- Genre Chips (Discover view) -->
+        <div class="chip-row" id="genreChips"></div>
+
+        <!-- View Header -->
+        <div class="view-header">
+          <div>
+            <h2 id="viewTitle">Trending Full Songs</h2>
+            <p class="muted" id="viewSubtitle">Streamed full length with zero ads</p>
+          </div>
+          <div class="view-header-actions" id="viewHeaderActions"></div>
+        </div>
+
+        <!-- Track List / Grid -->
+        <div id="tracksContainer" class="tracks-list"></div>
+      </div>
+    </main>
+
+    <!-- Lyrics Drawer -->
+    <aside class="lyrics-drawer closed" id="lyricsDrawer" aria-label="Song lyrics">
+      <div class="queue-header">
+        <div class="lyrics-title-wrap">
+          <h3>Lyrics</h3>
+          <span class="badge-mini badge-offline hidden" id="lyricsModeBadge">Synced</span>
+        </div>
+        <div class="queue-header-actions">
+          <button class="btn-link" id="editLyricsBtn" title="Paste or edit custom lyrics">Edit</button>
+          <button class="icon-btn-sm" id="closeLyricsBtn" aria-label="Close lyrics">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <form class="lyrics-search-form" id="lyricsSearchForm">
+        <input type="text" id="lyricsSearchInput" placeholder="Search lyrics manually (e.g. Naatu Naatu)..." autocomplete="off" />
+        <button type="submit" class="btn-secondary btn-sm">Find</button>
+      </form>
+      <div class="lyrics-now-meta" id="lyricsNowMeta">Play any song to see its lyrics here.</div>
+      <div class="lyrics-body" id="lyricsBody">
+        <p class="muted lyrics-empty">Click a song to load live synced or plain lyrics automatically (zero ads, saved offline).</p>
+      </div>
+    </aside>
+
+    <!-- Queue Drawer -->
+    <aside class="queue-drawer" id="queueDrawer" aria-label="Play queue">
+      <div class="queue-header">
+        <h3>Up Next</h3>
+        <div class="queue-header-actions">
+          <button class="btn-link" id="clearQueueBtn">Clear</button>
+          <button class="icon-btn-sm" id="closeQueueBtn" aria-label="Close queue">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </aside>
+  </div>
+
+  <!-- Bottom Player Bar -->
+  <footer class="player-bar">
+    <div class="player-track">
+      <img id="playerArt" src="./icon.svg" alt="" class="player-art" />
+      <div class="player-meta">
+        <div class="player-title" id="playerTitle">OneSong</div>
+        <div class="player-artist" id="playerArtist">Pick a song to play</div>
+      </div>
+      <button class="icon-btn" id="playerFavBtn" title="Favorite (L)" aria-label="Favorite">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.4-9.2C1.2 7.4 3.4 4 7 4c2.1 0 3.7 1.1 5 2.7C13.3 5.1 14.9 4 17 4c3.6 0 5.8 3.4 4.4 6.8C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="playerOfflineBtn" title="Save offline" aria-label="Save offline">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="player-center">
+      <div class="player-controls">
+        <button class="icon-btn" id="shuffleBtn" title="Shuffle" aria-label="Shuffle">
+          <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="prevBtn" title="Previous (P)" aria-label="Previous track">
+          <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM18 6l-8.5 6L18 18z" fill="currentColor"/></svg>
+        </button>
+        <button class="play-circle-btn" id="playPauseBtn" title="Play / Pause (Space)" aria-label="Play or pause">
+          <svg viewBox="0 0 24 24" id="playPauseIcon"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.67-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" id="stopBtn" title="Stop" aria-label="Stop playback">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" id="nextBtn" title="Next (N)" aria-label="Next track">
+          <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM6 6l8.5 6L6 18z" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" id="repeatBtn" title="Repeat" aria-label="Repeat mode">
+          <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4m14-1v2a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="progress-row">
+        <span class="time-label" id="currentTime">0:00</span>
+        <input type="range" id="seekBar" min="0" max="100" step="0.1" value="0" aria-label="Seek position" />
+        <span class="time-label" id="totalTime">0:00</span>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <button class="icon-btn" id="exportTrackBtn" title="Download MP3 file to disk" aria-label="Download file">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 18v-6m0 6-3-3m3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="lyricsToggleBtn" title="Lyrics" aria-label="Toggle lyrics">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h12M4 18h8M19 14a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm0 0V7l3-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="queueToggleBtn" title="Queue" aria-label="Toggle queue">
+        <svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8M19 11v8m0-8a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm0 8a2 2 0 1 1-4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="muteBtn" title="Mute (M)" aria-label="Mute">
+        <svg viewBox="0 0 24 24" id="volumeIcon"><path d="M11 5 6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.85" aria-label="Volume" />
+    </div>
+  </footer>
+
+  <!-- Modal for Add-to-Playlist / Create Playlist -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Playlist</h3>
+        <button class="icon-btn-sm" id="modalCloseBtn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <audio id="audioPlayer" preload="auto"></audio>
+
+  <script src="./db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

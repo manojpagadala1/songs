@@ -1,0 +1,12 @@
+# Windows & OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor folders
+.vscode/
+.idea/
+
+# Logs & temp files
+*.log
+*.tmp
